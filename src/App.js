@@ -7,11 +7,17 @@ const initialItems = [
 ];
 
 export default function App() {
+  const [item, setItem] = React.useState([]);
+
+  function handleAddItems(item) {
+    setItem((items) => [...items, item]);
+  }
+
   return (
     <div className="app">
       <Logo></Logo>
-      <Form></Form>
-      <PackingList></PackingList>
+      <Form onAddItem={handleAddItems}></Form>
+      <PackingList items={item}></PackingList>
       <Stats></Stats>
     </div>
   );
@@ -21,12 +27,20 @@ function Logo() {
   return <h1>🏖️Traveloka✈️</h1>;
 }
 
-function Form() {
+function Form({ onAddItem }) {
   const [description, setDescription] = React.useState("");
   const [quantity, setQuantity] = React.useState(1);
 
   function handleSubmit(e) {
     e.preventDefault();
+
+    if (!description) return;
+
+    const newItem = { description, quantity, packed: false, id: Date.now() };
+
+    onAddItem(newItem);
+    setDescription("");
+    setQuantity(1);
   }
   return (
     <form className="add-form" onSubmit={handleSubmit}>
@@ -45,7 +59,7 @@ function Form() {
         type="text"
         name=""
         id=""
-        placeholder="Item.. v"
+        placeholder="Item..."
         value={description}
         onChange={(e) => setDescription(e.target.value)}
       />
@@ -54,11 +68,11 @@ function Form() {
   );
 }
 
-function PackingList() {
+function PackingList({ items }) {
   return (
     <div className="list">
       <ul>
-        {initialItems.map((item) => (
+        {items.map((item) => (
           <Item item={item} key={item.id} />
         ))}
       </ul>
